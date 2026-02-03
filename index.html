@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>এপার্ন ওয়ালেট - আয় করুন সহজেই</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #e2136e; /* bKash Pink */
+            --secondary-color: #b30d56;
+            --bg-light: #f5f5f5;
+            --white: #ffffff;
+            --text-dark: #333;
+            --gray: #777;
+            --success: #28a745;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Hind Siliguri', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* Mobile Container Constraint */
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            background: var(--white);
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Splash Screen */
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: opacity 0.5s ease;
+        }
+
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #ffffff33;
+            border-top: 5px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-top: 20px;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Login Page */
+        .page {
+            display: none;
+            padding: 20px;
+            padding-bottom: 80px; /* Space for nav */
+            animation: fadeIn 0.4s ease;
+        }
+
+        .active-page { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Typography & Inputs */
+        h2 { color: var(--primary-color); margin-bottom: 20px; }
+        .input-group { margin-bottom: 15px; }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .btn-main {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-main:active { transform: scale(0.98); background: var(--secondary-color); }
+
+        /* Dashboard UI */
+        .header-card {
+            background: var(--primary-color);
+            color: white;
+            padding: 20px;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            margin-bottom: 20px;
+        }
+
+        .balance-box {
+            background: white;
+            color: var(--primary-color);
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            margin-top: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .grid-menu {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .menu-item {
+            text-align: center;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .menu-item i {
+            display: block;
+            font-size: 24px;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            background: #fff0f5;
+            padding: 15px;
+            border-radius: 12px;
+            transition: 0.3s;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 450px;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid #eee;
+            z-index: 100;
+        }
+
+        .nav-item {
+            color: var(--gray);
+            text-align: center;
+            font-size: 10px;
+            cursor: pointer;
+        }
+
+        .nav-item.active { color: var(--primary-color); }
+        .nav-item i { display: block; font-size: 20px; }
+
+        /* Transaction List */
+        .txn-card {
+            background: white;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 5px solid var(--primary-color);
+            display: flex;
+            justify-content: space-between;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* Success Animation Container */
+        #success-overlay {
+            position: fixed;
+            inset: 0;
+            background: white;
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .check-icon {
+            font-size: 80px;
+            color: var(--success);
+            animation: bounce 0.6s ease;
+        }
+
+        @keyframes bounce { 0% { scale: 0; } 80% { scale: 1.2; } 100% { scale: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+
+    <div id="splash-screen">
+        <h1 style="font-size: 32px;">এপার্ন ওয়ালেট</h1>
+        <p>সহজ আয়, সহজ পেমেন্ট</p>
+        <div class="loader"></div>
+    </div>
+
+    <div id="success-overlay">
+        <i class="fas fa-check-circle check-icon"></i>
+        <h2 id="success-msg" style="margin-top: 20px;">সফল হয়েছে!</h2>
+        <button class="btn-main" style="width: 200px;" onclick="closeSuccess()">বন্ধ করুন</button>
+    </div>
+
+    <div id="login-page" class="page active-page">
+        <div style="text-align: center; margin-top: 50px;">
+            <h2 style="font-size: 30px;">লগইন করুন</h2>
+            <div class="input-group">
+                <input type="text" id="phone" placeholder="মোবাইল নম্বর">
+            </div>
+            <div class="input-group">
+                <input type="password" id="pin" placeholder="৪ ডিজিট পিন">
+            </div>
+            <button class="btn-main" onclick="handleLogin()">প্রবেশ করুন</button>
+            <p style="margin-top: 15px; color: var(--gray);">অ্যাকাউন্ট নেই? <span style="color: var(--primary-color); cursor: pointer;">নতুন খুলুন</span></p>
+        </div>
+    </div>
+
+    <div id="home-page" class="page">
+        <div class="header-card">
+            <p>আপনার ব্যালেন্স</p>
+            <div class="balance-box" onclick="toggleBalance()">
+                <span id="balance-text">ট্যাপ করুন</span>
+                <span id="actual-balance" style="display: none;">৳ <span id="user-bal">500.00</span></span>
+            </div>
+        </div>
+
+        <div class="grid-menu">
+            <div class="menu-item" onclick="showPage('cashin-page')">
+                <i class="fas fa-arrow-down"></i>
+                <span>ক্যাশ ইন</span>
+            </div>
+            <div class="menu-item" onclick="showPage('cashout-page')">
+                <i class="fas fa-paper-plane"></i>
+                <span>ক্যাশ আউট</span>
+            </div>
+            <div class="menu-item" onclick="showPage('earn-page')">
+                <i class="fas fa-coins"></i>
+                <span>টাকা ইনকাম</span>
+            </div>
+            <div class="menu-item" onclick="showPage('refer-page')">
+                <i class="fas fa-users"></i>
+                <span>রেফার করুন</span>
+            </div>
+            <div class="menu-item" onclick="showPage('history-page')">
+                <i class="fas fa-history"></i>
+                <span>লেনদেন</span>
+            </div>
+            <div class="menu-item">
+                <i class="fas fa-gift"></i>
+                <span>অফার</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="cashin-page" class="page">
+        <h3>ক্যাশ ইন (ডেো)</h3>
+        <p style="margin-bottom: 20px; font-size: 14px;">পেমেন্ট গেটওয়ে নির্বাচন করুন</p>
+        <div class="input-group">
+            <select style="width: 100%; padding: 12px; border-radius: 8px;">
+                <option>bKash</option>
+                <option>Nagad</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <input type="number" id="ci-amount" placeholder="পরিমাণ (৳)">
+        </div>
+        <div class="input-group">
+            <input type="text" placeholder="ট্রানজেকশন আইডি (যেকোনো)">
+        </div>
+        <button class="btn-main" onclick="processCashIn()">রিকোয়েস্ট পাঠান</button>
+    </div>
+
+    <div id="cashout-page" class="page">
+        <h3>ক্যাশ আউট</h3>
+        <div class="input-group">
+            <input type="text" placeholder="বিকাশ/নগদ নম্বর">
+        </div>
+        <div class="input-group">
+            <input type="number" id="co-amount" placeholder="পরিমাণ (৳)">
+        </div>
+        <p style="color: red; font-size: 12px; margin-bottom: 10px;">* সর্বনিম্ন ক্যাশ আউট ৫০ টাকা</p>
+        <button class="btn-main" onclick="processCashOut()">ক্যাশ আউট করুন</button>
+    </div>
+
+    <div id="earn-page" class="page">
+        <h3>প্রতিদিন আয় করুন</h3>
+        <div class="txn-card" onclick="claimDaily()" style="cursor:pointer; border-left-color: gold;">
+            <div>
+                <strong>ডেইলি বোনাস</strong>
+                <p style="font-size: 12px;">প্রতিদিন একবার ক্লেইম করুন</p>
+            </div>
+            <div style="color: var(--primary-color);">+ ৳১০</div>
+        </div>
+        <div class="txn-card" onclick="watchAd()" style="cursor:pointer;">
+            <div>
+                <strong>বিজ্ঞাপন দেখুন</strong>
+                <p style="font-size: 12px;">৩০ সেকেন্ডের ভিডিও এড</p>
+            </div>
+            <div style="color: var(--primary-color);">+ ৳২</div>
+        </div>
+    </div>
+
+    <div id="refer-page" class="page">
+        <h3>রেফার করে আয়</h3>
+        <div style="text-align: center; background: #fff0f5; padding: 20px; border-radius: 15px;">
+            <p>আপনার রেফার কোড</p>
+            <h2 id="ref-code">EARN5521</h2>
+            <button class="btn-main" onclick="copyRef()">কপি করুন</button>
+        </div>
+        <div style="margin-top: 20px;">
+            <p>মোট রেফার: <span id="ref-count">০</span></p>
+        </div>
+    </div>
+
+    <div id="history-page" class="page">
+        <h3>লেনদেন সমুহ</h3>
+        <div id="txn-list">
+            </div>
+    </div>
+
+    <div id="profile-page" class="page">
+        <div style="text-align: center;">
+            <div style="width: 80px; height: 80px; background: #ddd; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-user fa-2xl" style="color: #888;"></i>
+            </div>
+            <h3>ব্যবহারকারীর নাম</h3>
+            <p id="user-phone">017XXXXXXXX</p>
+            <hr style="margin: 20px 0; border: 0.5px solid #eee;">
+            <button class="btn-main" style="background: #333;" onclick="location.reload()">লগ আউট</button>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <div class="nav-item active" onclick="showPage('home-page', this)">
+            <i class="fas fa-home"></i>
+            হোম
+        </div>
+        <div class="nav-item" onclick="showPage('earn-page', this)">
+            <i class="fas fa-coins"></i>
+            আয়
+        </div>
+        <div class="nav-item" onclick="showPage('history-page', this)">
+            <i class="fas fa-list"></i>
+            হিস্ট্রি
+        </div>
+        <div class="nav-item" onclick="showPage('profile-page', this)">
+            <i class="fas fa-user"></i>
+            প্রোফাইল
+        </div>
+    </nav>
+
+</div>
+
+<script>
+    // Initial State
+    let balance = parseFloat(localStorage.getItem('balance')) || 500.00;
+    let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+    let refCount = parseInt(localStorage.getItem('refCount')) || 0;
+
+    // Splash Screen Logic
+    setTimeout(() => {
+        document.getElementById('splash-screen').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('splash-screen').style.display = 'none';
+        }, 500);
+    }, 2000);
+
+    // Balance Display Update
+    function updateBalanceUI() {
+        document.getElementById('user-bal').innerText = balance.toFixed(2);
+        localStorage.setItem('balance', balance);
+    }
+
+    // Toggle Balance Visibility
+    function toggleBalance() {
+        const txt = document.getElementById('balance-text');
+        const act = document.getElementById('actual-balance');
+        if (act.style.display === 'none') {
+            txt.style.display = 'none';
+            act.style.display = 'inline';
+            setTimeout(() => {
+                act.style.display = 'none';
+                txt.style.display = 'inline';
+            }, 3000);
+        }
+    }
+
+    // Page Navigation
+    function showPage(pageId, element) {
+        // Hide all pages
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+        // Show target page
+        document.getElementById(pageId).classList.add('active-page');
+        
+        // Update Nav UI
+        if(element) {
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        if(pageId === 'history-page') renderHistory();
+    }
+
+    // Login Handler
+    function handleLogin() {
+        const ph = document.getElementById('phone').value;
+        if(ph.length < 10) {
+            alert('সঠিক নম্বর দিন');
+            return;
+        }
+        document.getElementById('user-phone').innerText = ph;
+        showPage('home-page');
+        updateBalanceUI();
+    }
+
+    // Cash In Logic
+    function processCashIn() {
+        const amt = parseFloat(document.getElementById('ci-amount').value);
+        if(!amt || amt <= 0) return alert('সঠিক পরিমাণ লিখুন');
+        
+        balance += amt;
+        addTransaction('ক্যাশ ইন (পেন্ডিং)', amt, 'plus');
+        showSuccess('আপনার রিকোয়েস্টটি প্রসেসিংয়ে আছে');
+        document.getElementById('ci-amount').value = '';
+    }
+
+    // Cash Out Logic
+    function processCashOut() {
+        const amt = parseFloat(document.getElementById('co-amount').value);
+        if(amt < 50) return alert('সর্বনিম্ন ৫০ টাকা');
+        if(amt > balance) return alert('পর্যাপ্ত ব্যালেন্স নেই');
+
+        balance -= amt;
+        addTransaction('ক্যাশ আউট', amt, 'minus');
+        showSuccess('ক্যাশ আউট সফল হয়েছে');
+        document.getElementById('co-amount').value = '';
+    }
+
+    // Earning Logic
+    function claimDaily() {
+        balance += 10;
+        addTransaction('ডেইলি বোনাস', 10, 'plus');
+        showSuccess('আপনি ১০ টাকা বোনাস পেয়েছেন');
+    }
+
+    function watchAd() {
+        alert('বিজ্ঞাপন লোড হচ্ছে...');
+        setTimeout(() => {
+            balance += 2;
+            addTransaction('এড ইনকাম', 2, 'plus');
+            showSuccess('আপনি ২ টাকা আয় করেছেন');
+        }, 2000);
+    }
+
+    // Refer Logic
+    function copyRef() {
+        const code = document.getElementById('ref-code').innerText;
+        navigator.clipboard.writeText(code);
+        alert('কোড কপি হয়েছে!');
+        refCount++;
+        localStorage.setItem('refCount', refCount);
+        document.getElementById('ref-count').innerText = refCount;
+    }
+
+    // Transaction Management
+    function addTransaction(type, amount, mode) {
+        const date = new Date().toLocaleDateString('bn-BD');
+        transactions.unshift({ type, amount, mode, date });
+        localStorage.setItem('transactions', JSON.stringify(transactions));
+        updateBalanceUI();
+    }
+
+    function renderHistory() {
+        const container = document.getElementById('txn-list');
+        container.innerHTML = transactions.length ? '' : '<p style="text-align:center; color:#999;">কোনো লেনদেন নেই</p>';
+        transactions.forEach(t => {
+            container.innerHTML += `
+                <div class="txn-card" style="border-left-color: ${t.mode === 'plus' ? '#28a745' : '#e2136e'}">
+                    <div>
+                        <strong>${t.type}</strong>
+                        <p style="font-size:12px; color:#777;">${t.date}</p>
+                    </div>
+                    <div style="font-weight:bold; color: ${t.mode === 'plus' ? '#28a745' : '#e2136e'}">
+                        ${t.mode === 'plus' ? '+' : '-'} ৳${t.amount}
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    // UI Feedback
+    function showSuccess(msg) {
+        document.getElementById('success-msg').innerText = msg;
+        document.getElementById('success-overlay').style.display = 'flex';
+    }
+
+    function closeSuccess() {
+        document.getElementById('success-overlay').style.display = 'none';
+        showPage('home-page');
+    }
+
+    // Initial Load
+    updateBalanceUI();
+    document.getElementById('ref-count').innerText = refCount;
+</script>
+
+</body>
+</html>
